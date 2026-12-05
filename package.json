@@ -45,6 +45,7 @@
   "scripts": {
     "build": "node packages/dynamic-workflow/scripts/generate-libs.mjs && tsc -p packages/dynamic-workflow/tsconfig.runtime.json && tsc -p packages/dynamic-workflow-runtime/tsconfig.json",
     "build:full": "node packages/dynamic-workflow/scripts/generate-libs.mjs && tsc -p packages/dynamic-workflow/tsconfig.json",
+    "test": "node scripts/run-all-checks.mjs",
     "verify:vendor": "node scripts/vendor-dynamic-workflow.mjs --verify",
     "prepare": "npm run build",
     "prepack": "node scripts/check-pack-contents.mjs"

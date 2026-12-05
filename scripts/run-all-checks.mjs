@@ -43,6 +43,7 @@ const CHECKS = [
   ['dwf-schema-diag-check.mjs', 'schema layer reports'],
   ['dwf-schemastery-check.mjs', 'peer dep: schemastery', ['--import', './scripts/register-schemastery-stub.mjs']],
   ['dwf-apply-check.mjs', 'the plugin activates', ['--import', './scripts/register-schemastery-stub.mjs']],
+  ['dwf-editor-llm-check.mjs', 'editor XSS & llm auth defaults'],
   ['check-pack-contents.mjs', 'package contents'],
   ['dwf-plugin-check.mjs', 'plugin entry'],
 ];

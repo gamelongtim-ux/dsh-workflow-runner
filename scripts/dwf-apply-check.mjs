@@ -174,6 +174,8 @@ if (registered.sections.length !== 1) {
   problems.push(`expected 1 settings section, got ${registered.sections.length}`);
 } else if (!registered.sections[0].hasConfig) {
   problems.push('the settings section got no Config schema');
+} else if (registered.sections[0].config.allowedModels.join(',') !== 'deepseek-chat,deepseek-reasoner') {
+  problems.push('unexpected default allowedModels in the installed settings');
 }
 
 // The disposers must be callable: a plugin that leaves a broken disposer

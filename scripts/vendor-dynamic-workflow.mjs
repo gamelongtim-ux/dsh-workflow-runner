@@ -37,7 +37,7 @@ import {
   writeFileSync,
   copyFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -116,6 +116,99 @@ function walk(dir, base = dir, out = []) {
 
 function sha256(abs) {
   return createHash('sha256').update(readFileSync(abs)).digest('hex');
+}
+
+const TEXT_EXTENSIONS = new Set([
+  '.ts', '.js', '.mjs', '.json', '.md', '.txt', '.yml', '.yaml', '.mts', '.cts',
+]);
+
+/**
+ * Mark which newlines are inside a template literal's raw text. tsc preserves
+ * those source newlines, so a Windows-generated manifest can contain CRLF
+ * template bodies alongside LF code — a whole-file normalisation misses it.
+ */
+function templateNewlineMask(text) {
+  const mask = new Uint8Array(text.length);
+  const stack = [{ kind: 'code', brace: 0 }];
+  let i = 0;
+  while (i < text.length) {
+    const top = stack[stack.length - 1];
+    if (top.kind === 'template') {
+      const ch = text[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '`') { stack.pop(); i += 1; continue; }
+      if (ch === '$' && text[i + 1] === '{') {
+        stack.push({ kind: 'code', brace: 1, templateExpr: true });
+        i += 2;
+        continue;
+      }
+      if (ch === '\n') mask[i] = 1;
+      i += 1;
+      continue;
+    }
+    const ch = text[i];
+    if (ch === '/' && text[i + 1] === '/') {
+      i += 2;
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end < 0 ? text.length : end + 2;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      const quote = ch;
+      i += 1;
+      while (i < text.length) {
+        const c = text[i];
+        if (c === '\\') { i += 2; continue; }
+        if (c === quote) { i += 1; break; }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '`') { stack.push({ kind: 'template' }); i += 1; continue; }
+    if (top.templateExpr) {
+      if (ch === '{') top.brace += 1;
+      else if (ch === '}') {
+        top.brace -= 1;
+        if (top.brace === 0) { stack.pop(); i += 1; continue; }
+      }
+    }
+    i += 1;
+  }
+  return mask;
+}
+
+function lineEndingVariant(lf, mask, templateEol, codeEol) {
+  let out = '';
+  for (let i = 0; i < lf.length; i += 1) {
+    out += lf[i] === '\n' ? (mask[i] ? templateEol : codeEol) : lf[i];
+  }
+  return out;
+}
+
+/**
+ * Manifest hashes may have been generated on Windows (CRLF) while a checkout
+ * on Linux/macOS contains LF. Text files therefore match if any combination of
+ * LF/CRLF code and template-literal newlines hashes to the manifest value.
+ * These transformations only touch line endings, so a real content edit fails.
+ */
+function matchesManifestHash(abs, rel, expected) {
+  if (sha256(abs) === expected) return true;
+  if (!TEXT_EXTENSIONS.has(extname(rel).toLowerCase())) return false;
+  const text = readFileSync(abs, 'utf8');
+  const lf = text.replace(/\r\n?/g, '\n');
+  const mask = templateNewlineMask(lf);
+  for (const [templateEol, codeEol] of [
+    ['\n', '\n'], ['\r\n', '\r\n'], ['\r\n', '\n'], ['\n', '\r\n'],
+  ]) {
+    if (createHash('sha256').update(lineEndingVariant(lf, mask, templateEol, codeEol)).digest('hex') === expected) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function manifestPathFor(dir) {
@@ -242,7 +335,7 @@ function verifyPackage(pkg) {
 
   for (const [rel, hash] of Object.entries(expected)) {
     if (actual[rel] === undefined) problems.push(`missing: ${rel}`);
-    else if (actual[rel] !== hash) problems.push(`modified: ${rel}`);
+    else if (!matchesManifestHash(join(target, rel), rel, hash)) problems.push(`modified: ${rel}`);
   }
   for (const rel of Object.keys(actual)) {
     if (expected[rel] === undefined) problems.push(`unexpected: ${rel}`);

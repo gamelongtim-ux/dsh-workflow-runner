@@ -730,11 +730,27 @@ function mdToHtml(src) {
   return out.join('\n');
 }
 function mdInline(s) {
-  return escapeHtml(s)
+  const formatText = (escaped) => escaped
     .replace(/`([^`]+)`/g, (_, c) => '<code>' + c + '</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  const links = [];
+  let text = '', start = 0;
+  for (const match of s.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    const [, label, href] = match;
+    text += escapeHtml(s.slice(start, match.index));
+    const safe = /^(?:https?:|mailto:|\/(?!\/)|\.\.?\/|#)/i.test(href)
+      && !/[\x00-\x1f\x7f\\]/.test(href);
+    text += `<link-${links.length}>`;
+    links.push(safe
+      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${formatText(escapeHtml(label))}</a>`
+      : escapeHtml(label));
+    start = match.index + match[0].length;
+  }
+  // Escaped user text cannot contain a literal placeholder. Format across links
+  // so emphasis surrounding a link still works without touching its URL.
+  text += escapeHtml(s.slice(start));
+  return formatText(text).replace(/<link-(\d+)>/g, (_, index) => links[index]);
 }
 
 // ---- file: link to /api/artifact-content ----
