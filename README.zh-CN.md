@@ -32,7 +32,7 @@
 | **沙箱** | 同一套：上游的 `runWorkflowScript`——子进程 + `vm` cell。 |
 | **编写规则** | 上游的诊断码也一起过来了：同一个 artifact id 用两种 kind 会被 **9007** 拒绝。 |
 | **引擎之上** | 上游记在闭源 app 里的那层宿主能力：子代理会话、持久化 journal、resume、amend-resume、11 个模型面 tool，以及进程级并发治理器。 |
-| **检查** | `node scripts/run-all-checks.mjs`——**31** 个检查，每一个都是对抗性的。 |
+| **检查** | `npm test`（`node scripts/run-all-checks.mjs`）——**34** 个检查，每一个都是对抗性的。 |
 
 上游自己的测试套件在 vendor 进来的引擎上全过：**38 文件 / 1983 测试**，
 外加 **13/13** 逐字节一致的 lowering 黄金。
@@ -57,18 +57,20 @@
 
 ## 安装
 
-把插件按 dsh bundle 标准装入。从 dsh 宿主(它跑在 WSL)执行,**desktop** profile:
+把插件按 dsh bundle 标准装入。在命令行下（WSL/Linux/macOS）装入 **web** profile：
 
 ```bash
-dsh plugin --profile desktop add dsh-workflow-runner
+dsh plugin --profile web add dsh-workflow-runner
 ```
+
+> **桌面端（Electron）用户**：新版 `dsh`（如 `0.2.2-rc.5`）的 `desktop` profile 由桌面应用独占管理，请在客户端 **Settings → Plugins** 对话框中直接输入 `dsh-workflow-runner` 安装。
 
 这会装 npm 上的正式发布版(`latest` 就是当前版本)。想跟这个仓库的最新 `main`:
 
 ```bash
 git clone https://github.com/gamelongtim-ux/dsh-workflow-runner.git
 cd dsh-workflow-runner
-dsh plugin --profile desktop add file:"$PWD"
+dsh plugin --profile web add file:"$PWD"
 ```
 
 然后重启 `dsh web`。聊天输入区里能看到 `▶ Workflow` 按钮。
@@ -78,7 +80,7 @@ dsh plugin --profile desktop add file:"$PWD"
 要装指定版本,和普通 npm 安装一样带版本号:
 
 ```bash
-dsh plugin --profile desktop add dsh-workflow-runner@0.16.3
+dsh plugin --profile web add dsh-workflow-runner@0.17.8
 ```
 
 看有哪些版本已经发布、哪个是 `latest`:

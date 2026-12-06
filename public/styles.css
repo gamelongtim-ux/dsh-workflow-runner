@@ -256,6 +256,9 @@ a { color: var(--accent); text-decoration: none; }
   z-index: 10000;
   backdrop-filter: blur(2px);
 }
+.modal-backdrop[hidden] {
+  display: none;
+}
 .modal {
   background: var(--panel);
   border: 1px solid var(--line);

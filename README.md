@@ -35,7 +35,7 @@ The port is **complete and verified against upstream**, not a subset of it.
 | **The sandbox** | The same one: upstream's `runWorkflowScript` — a child process with a `vm` cell. |
 | **The authoring rules** | Upstream's diagnostics come with it: reusing one artifact id across two kinds is refused with **9007**. |
 | **On top of the engine** | The host layer upstream keeps in its closed app: actor sessions, a durable journal, resume, amend-resume, 11 model-facing tools, and a process-level concurrency governor. |
-| **Checks** | `node scripts/run-all-checks.mjs` — **31** checks, each one adversarial. |
+| **Checks** | `npm test` (`node scripts/run-all-checks.mjs`) — **34** checks, each one adversarial. |
 
 Upstream's own test suite passes against the vendored engine: **38 files /
 1983 tests**, plus **13/13** byte-identical lowering goldens.
@@ -74,18 +74,20 @@ The full analysis is in
 ## Install
 
 The plugin is a normal dsh bundle. From the dsh host (WSL where dsh itself runs),
-in the **desktop** profile:
+in the **web** profile:
 
 ```bash
-dsh plugin --profile desktop add dsh-workflow-runner
+dsh plugin --profile web add dsh-workflow-runner
 ```
+
+> **Desktop app users:** In newer dsh releases (e.g. `0.2.2-rc.5`), the `desktop` profile is managed inside the Electron app — install `dsh-workflow-runner` directly from **Settings → Plugins** in the desktop UI.
 
 That pulls the published npm release. To track this repository instead:
 
 ```bash
 git clone https://github.com/gamelongtim-ux/dsh-workflow-runner.git
 cd dsh-workflow-runner
-dsh plugin --profile desktop add file:"$PWD"
+dsh plugin --profile web add file:"$PWD"
 ```
 
 Then restart `dsh web` and look for the `▶ Workflow` button in the chat composer dock.
@@ -124,11 +126,11 @@ works fine.
 
 ### Installing a specific version
 
-`dsh plugin --profile desktop add` takes a version specifier like any npm
+`dsh plugin --profile web add` takes a version specifier like any npm
 install:
 
 ```bash
-dsh plugin --profile desktop add dsh-workflow-runner@0.16.3
+dsh plugin --profile web add dsh-workflow-runner@0.17.8
 ```
 
 To see what is published — and which one is `latest`:
