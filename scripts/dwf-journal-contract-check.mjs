@@ -18,6 +18,7 @@ import { mkdtempSync, writeFileSync, existsSync, cpSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..');
@@ -79,7 +80,7 @@ const run = spawnSync(process.execPath, [
   'run', '--root', work,
 ], { encoding: 'utf8', cwd: repoRoot });
 
-const output = (run.stdout || '') + (run.stderr || '');
+const output = stripVTControlCharacters((run.stdout || '') + (run.stderr || ''));
 // vitest prints "Tests  83 passed (83)" and "Test Files  1 passed (1)".
 // The test count is the one on the `Tests` line.
 const testsLine = /^\s*Tests\s+(.*)$/m.exec(output);
