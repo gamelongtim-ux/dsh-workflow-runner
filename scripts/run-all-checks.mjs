@@ -26,6 +26,7 @@ const CHECKS = [
   ['dwf-tool-output-check.mjs', 'the tool outputs survive JSON'],
   ['dwf-governor-check.mjs', 'the concurrency governor'],
   ['dwf-governor-runtime-check.mjs', 'the governor, in a real run'],
+  ['dwf-semaphore-check.mjs', 'the semaphore'],
   ['dwf-hole-fill-check.mjs', 'engine hole fill'],
   ['dwf-stage-check.mjs', 'engine structural amend'],
   ['dwf-import-cache-check.mjs', 'engine amend-resume cache'],
